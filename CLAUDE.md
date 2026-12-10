@@ -1,7 +1,5 @@
 # CLAUDE.md — ioBroker.fakeroku
 
-Adapter-spezifischer Kontext. Globale Dev-Standards: `../CLAUDE.md` + `../CLAUDE_*.md`; generische ioBroker-Mechanik steht dort, nicht hier.
-
 ## Projekt
 
 Roku-Emulator im LAN: eine Logitech Harmony (höchstens noch eine Sofabaton) findet einen emulierten Roku und löst über Tastendrücke Ereignisse in ioBroker aus — die **Eingabe-Seite**, Gegenstück zum harmony-Adapter (Ausgabe). Community-Adapter (`iobroker-community-adapters`), Neubau des `fakeroku` von Pmant (2017), krobi Maintainer. Version: `io-package.json`.
@@ -51,8 +49,6 @@ krobi's decisions for this adapter. The register with his verbatim words lives i
 
 ## Design-Entscheidungen
 
-_Jede Entscheidung steht hier als Regel-Satz; Beleg, Messung und Verlauf stehen in `.claude/dev-history.md` (dort auch der frühere Wortlaut dieses Registers, Eintrag 2026-10-01)._
-
 1. **Datenmodell** — `<gerät>.info.online` (boolean, `indicator.reachable`, hinter `statusStates.onlineId`), `<gerät>.info.error` (string, `text`: `Unknown` / leer / Ursache), `<gerät>.command` (string, `text`) und feste `<gerät>.keys.<Key>` (boolean, Rolle `sensor`, nicht `button.press` wegen E1010/E1011), alle Tasten vorab angelegt; `Lit_`-Eingaben und App-Starts landen nur in `command`; auf Instanzebene `info.devicesTotal` / `devicesOnline` / `devicesAllOnline`.
 2. **Identität überlebt das Umbenennen** — eine Zeile ohne `uuid` wird über `deriveUuid(gespeicherter Name)` identifiziert; ein neues Gerät (Dialog, Erststart ohne Baum) bekommt `randomIdentity()`, geschrieben vor der ersten Ankündigung.
 3. **Die Objekt-ID ist fest** — gespeicherte `objectId`, sonst der vorhandene Baum (heutige ID oder Alt-ID `name.replace(/[.\s]+/g, "_")`), sonst `sanitizeId(gespeicherter Name)`; Umbenennen ändert nur den angezeigten Namen.
@@ -86,6 +82,6 @@ _Jede Entscheidung steht hier als Regel-Satz; Beleg, Messung und Verlauf stehen 
 
 ## Tests
 
-- vitest über `src/**/*.test.ts`, `test/standards/*.test.ts` und `tools/**/*.test.ts`. Die Orchestrierung von `main.ts` liegt in fünf Dateien nach Verantwortung — `main.start`, `main.settings`, `main.network`, `main.commands`, `main.lifecycle` — gegen ein `@iobroker/adapter-core`-Doppel; `status-board.test` prüft die Anzeigen gegen einen eigenen Zustandsspeicher. Doppel und Vorbereitung unter `test/helpers/` (nicht `src/`, sonst gebaut und ausgeliefert): `adapter-core-double` (tiefes `node.extend`, teures `delObject`, `def` nur in fehlende Zustände, Kopien beim Lesen, `written`), `os-double`, `fakeroku-harness` (`setup`, Fakes, `settle`, `missingPrivateMembers` als Laufzeitprüfung der privaten Zugriffe), `i18n-double`, `ssdp-fixtures`. Den echten Start fährt `test/integration.js`.
+- vitest sammelt zusätzlich `tools/**/*.test.ts`. Die Orchestrierung von `main.ts` liegt in fünf Dateien nach Verantwortung — `main.start`, `main.settings`, `main.network`, `main.commands`, `main.lifecycle` — gegen ein `@iobroker/adapter-core`-Doppel; `status-board.test` prüft die Anzeigen gegen einen eigenen Zustandsspeicher. Doppel und Vorbereitung unter `test/helpers/` (nicht `src/`, sonst gebaut und ausgeliefert): `adapter-core-double` (tiefes `node.extend`, teures `delObject`, `def` nur in fehlende Zustände, Kopien beim Lesen, `written`), `os-double`, `fakeroku-harness` (`setup`, Fakes, `settle`, `missingPrivateMembers` als Laufzeitprüfung der privaten Zugriffe), `i18n-double`, `ssdp-fixtures`. Den echten Start fährt `test/integration.js`.
 - **`main.ts` exportiert die Klasse nicht** — ein `export` neben `module.exports` lässt esbuild die Datei als ES-Modul lesen (Warnung `commonjs-variable-in-esm`, D05 rot); die Klasse reitet auf der Factory (`Object.assign(factory, { Fakeroku })`), Tests und Wächter holen sie per Namensraum-Import mit Cast.
 - **`npm run test:inventory`** (nach `npm run build`, von Hand nur über `python3 ../scripts/werkbank-run.py hand -- npm run test:inventory`) erzeugt `test/objects.inventory.json` aus einem Player und einem TV nach der Flottenvorlage, die Flotten-Suiten aus `test/fleet-suites.js` laufen darin mit; `test/inventory-lan-hook.cjs` verwirft im Testprozess Datagramme fremder Rechner (eine echte Fernbedienung im LAN bekäme sonst eine Antwort); die Fixture-Umbenennung trägt die `objectId` des vorhandenen Baums wie der Gerätemanager; die Aufstiegs-Suite läuft nur mit `INVENTORY_PREVIOUS` (der Vorlauf setzt es). Beschreibungs-Entscheidung: `test/self-explaining.json` (`*.keys.*`).
