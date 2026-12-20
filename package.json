@@ -53,7 +53,7 @@
     "iobroker-adapter-checks": "^0.37.0",
     "rimraf": "^6.1.4",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "main": "build/main.js",
   "files": [
