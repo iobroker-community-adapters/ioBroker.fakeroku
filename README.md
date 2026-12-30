@@ -193,7 +193,7 @@ This adapter is free and open source. If you find it useful, consider buying me 
 The MIT License (MIT)
 
 Copyright (c) 2017-2023 Pmant <patrickmo@gmx.de>  
-Copyright (c) 2023-2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2023-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2026 krobi <krobi@power-dreams.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
